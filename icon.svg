@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1d6a49"/>
+  <g transform="rotate(-8 256 256)">
+    <rect x="146" y="106" width="220" height="300" rx="28" fill="#fafcfa"/>
+    <text x="256" y="300" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="170" fill="#b3261e">&#9829;</text>
+    <text x="176" y="166" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#14221a">C</text>
+  </g>
+</svg>

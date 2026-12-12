@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Chicago poängtavla</title>
+<meta name="theme-color" content="#e9efea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1812" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chicago">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root { color-scheme: light; }
+html { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); background: var(--bg); }
+[hidden] { display: none !important; }
+</style>
+<style>
+/* Layout: en enda skärmbild. Smal topprad, tabellen (ett rutnät) fyller resten av höjden,
+   korthänderna delar höjden lika. Spelarkolumnerna delar bredden lika och typsnitt och
+   marginaler krymper när fler spelare läggs till. */
+:root {
+  --bg: #e9efea;
+  --surface: #fafcfa;
+  --head: #dde8e0;
+  --ink: #14221a;
+  --muted: #5a6b60;
+  --line: #c5d1c8;
+  --accent: #1d6a49;
+  --accent-ink: #ffffff;
+  --lead: #cfeadb;
+  --deal: #e4f1e9;
+  --suit-red: #b3261e;
+  --danger: #b3261e;
+  --display: 'Space Grotesk', system-ui, sans-serif;
+  --body: 'Inter', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1812;
+    --surface: #15241b;
+    --head: #1b2f23;
+    --ink: #e5eee8;
+    --muted: #93a79a;
+    --line: #2b4034;
+    --accent: #5fcf9a;
+    --accent-ink: #0b1a12;
+    --lead: #1f4130;
+  --deal: #1b3125;
+    --suit-red: #ff8f85;
+    --danger: #ff9a8f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1812;
+  --surface: #15241b;
+  --head: #1b2f23;
+  --ink: #e5eee8;
+  --muted: #93a79a;
+  --line: #2b4034;
+  --accent: #5fcf9a;
+  --accent-ink: #0b1a12;
+  --lead: #1f4130;
+  --deal: #1b3125;
+  --suit-red: #ff8f85;
+  --danger: #ff9a8f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { height: 100%; }
+@supports (height: 100dvh) { html { height: 100dvh; } }
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.4 var(--body);
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { height: 100%; max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+
+.top { flex: none; display: flex; align-items: center; gap: 8px; }
+h1 {
+  margin: 0 auto 0 0;
+  font: 700 24px/1 var(--display);
+  letter-spacing: -0.01em;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.suits { font-size: 13px; letter-spacing: 0.12em; color: var(--muted); }
+.suits .r { color: var(--suit-red); }
+
+.sheet {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+#tbl {
+  display: grid;
+  width: 100%; height: 100%;
+  grid-template-columns: var(--hw) repeat(var(--n, 4), minmax(0, 1fr));
+  grid-template-rows: auto repeat(7, 1fr) auto;
+  /* storlekar för 2-4 spelare */
+  --hw: 112px; --hp: 8px; --cp: 4px;
+  --fs-hand: 13px; --fs-small: 11px; --fs-name: 14px;
+  --fs-pts: 18px; --fs-tot: 14px; --fs-sum: 22px;
+}
+/* 5-6 spelare */
+#tbl.n5, #tbl.n6 {
+  --hw: 88px; --hp: 6px; --cp: 3px;
+  --fs-hand: 12px; --fs-small: 10.5px; --fs-name: 11px;
+  --fs-pts: 16px; --fs-tot: 12px; --fs-sum: 18px;
+}
+/* 7-8 spelare */
+#tbl.n7, #tbl.n8 {
+  --hw: 70px; --hp: 5px; --cp: 2px;
+  --fs-hand: 11px; --fs-small: 10px; --fs-name: 10px;
+  --fs-pts: 13px; --fs-tot: 11px; --fs-sum: 14px;
+}
+thead, tbody, tfoot, tr { display: contents; }
+th, td {
+  display: flex; flex-direction: column; justify-content: center;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  padding: 4px var(--cp);
+  text-align: center;
+}
+th:last-child, td:last-child { border-right: 0; }
+tfoot th, tfoot td { border-bottom: 0; }
+td { align-items: stretch; }
+.hand {
+  align-items: flex-start;
+  background: var(--head);
+  text-align: left;
+  padding: 4px var(--hp);
+  font: 500 var(--fs-hand)/1.25 var(--body);
+  overflow-wrap: anywhere;
+}
+thead .hand { font: 600 var(--fs-small)/1.2 var(--display); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.hand small { display: block; font-weight: 400; color: var(--muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+th.pl { align-items: center; gap: 2px; background: var(--head); padding: 6px var(--cp) 2px; }
+.name {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  resize: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font: 600 var(--fs-name)/1.15 var(--display);
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  box-shadow: inset 0 0 0 1px transparent;
+  border-radius: 6px;
+  padding: 3px 0 0;
+  letter-spacing: -0.02em;
+}
+/* två rader, den tredje klipps rent */
+#tbl:not(.n2) .name { height: calc(2.3em + 3px); }
+.name::placeholder { color: var(--muted); font-weight: 500; }
+.name:hover { box-shadow: inset 0 0 0 1px var(--line); }
+.rm {
+  min-width: 26px; min-height: 24px;
+  background: none; border: 0; padding: 2px 4px;
+  font: 500 14px/1 var(--body); color: var(--muted);
+  cursor: pointer; border-radius: 6px;
+}
+.rm.arm { color: var(--danger); font-weight: 700; font-size: 11px; }
+.pts {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 26px;
+  max-height: 54px;
+  height: auto;
+  padding: 0;
+  text-align: center;
+  font: 500 var(--fs-pts)/1 var(--body);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.pts::-webkit-outer-spin-button, .pts::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tot {
+  flex: none;
+  margin-top: 2px;
+  min-height: 18px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 600 var(--fs-tot)/18px var(--body);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pts:focus-visible { border-color: var(--accent); }
+tfoot .hand { align-items: flex-start; font: 700 var(--fs-small)/1.2 var(--display); text-transform: uppercase; letter-spacing: 0.06em; }
+.sum {
+  align-items: center;
+  font: 700 var(--fs-sum)/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  padding: 10px 1px;
+  overflow: hidden;
+  background: var(--head);
+}
+.sum.lead { background: var(--lead); color: var(--accent); }
+
+/* givare: kortsymbol i hörnet och svag ton på rutan */
+td { position: relative; }
+td.deal { background: var(--deal); }
+.dealer {
+  position: absolute; top: 3px; left: 3px;
+  width: 9px; height: 12px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--surface), 0 0 0 1px var(--accent);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+#tbl.n5 .dealer, #tbl.n6 .dealer { top: 3px; left: 3px; width: 8px; height: 11px; }
+#tbl.n7 .dealer, #tbl.n8 .dealer { top: 2px; left: 2px; width: 7px; height: 10px; box-shadow: inset 0 0 0 1px var(--surface), 0 0 0 1px var(--accent); }
+.dealer.legend { position: static; display: inline-block; vertical-align: -2px; margin: 0 3px 0 1px; }
+
+.btn {
+  height: 36px; padding: 0 12px;
+  font: 600 13px/1 var(--body);
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.arm { border-color: var(--danger); color: var(--danger); }
+.btn[disabled] { opacity: 0.45; cursor: default; }
+
+.ref {
+  flex: none;
+  display: flex; flex-wrap: wrap; gap: 0 12px;
+  color: var(--muted); font-size: 11px; line-height: 1.5;
+}
+.ref b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .sum, .tot { transition: background-color .2s, color .2s; }
+}
+
+/* låga telefonskärmar: tätare marginaler så allt ryms */
+@media (max-height: 620px) and (max-width: 639px) {
+  body { padding-block: 6px; }
+  .wrap { gap: 6px; }
+  th, td { padding-block: 2px; }
+  .pts { min-height: 22px; }
+  .tot { min-height: 14px; line-height: 14px; margin-top: 0; }
+  .sum { padding-block: 6px; }
+  .btn { height: 32px; }
+  .ref { line-height: 1.35; }
+}
+
+/* bredare skärmar: vanlig sida som växer med innehållet */
+@media (min-width: 640px) {
+  html, body, .wrap { height: auto; }
+  body { padding-block: 20px 28px; }
+  .sheet { flex: none; }
+  #tbl { height: auto; grid-template-rows: auto repeat(7, auto) auto; }
+  #tbl, #tbl.n5, #tbl.n6, #tbl.n7, #tbl.n8 {
+    --hw: 170px; --hp: 12px; --cp: 6px;
+    --fs-hand: 14px; --fs-small: 12px; --fs-name: 15px;
+    --fs-pts: 18px; --fs-tot: 14px; --fs-sum: 24px;
+  }
+  .pts { min-height: 40px; }
+  .ref { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Chicago <span class="suits" aria-hidden="true">♠ <span class="r">♥</span> <span class="r">♦</span> ♣</span></h1>
+    <button class="btn primary" id="add" type="button">+ Spelare</button>
+    <button class="btn" id="clear" type="button">Rensa</button>
+  </div>
+
+  <div class="sheet">
+    <table id="tbl">
+      <thead><tr id="hr"></tr></thead>
+      <tbody id="rows"></tbody>
+      <tfoot><tr id="fr"></tr></tfoot>
+    </table>
+  </div>
+
+  <div class="ref" aria-label="Poäng per kort">
+    <span><b>3–9</b> = 5 p</span>
+    <span><b>10–Kung</b> = 10 p</span>
+    <span><b>Ess</b> = 15 p</span>
+    <span><b>2</b> = 20 p</span>
+    <span>Stege = 4 av samma symbol</span>
+    <span><i class="dealer legend" aria-hidden="true"></i> = ger korten</span>
+  </div>
+</div>
+
+<script>
+var HANDS = [
+  { name: '2 x triss', cards: 7 },
+  { name: 'triss + stege', cards: 8 },
+  { name: 'svart + röd stege', cards: 9 },
+  { name: '3 x triss', cards: 10 },
+  { name: '7-stege + triss', cards: 11 },
+  { name: 'röd + svart stege + triss', cards: 12 },
+  { name: '2 x triss + stege och allt på bordet', cards: 12 }
+];
+var KEY = 'chicago-poangtavla-v1';
+var MAX_PLAYERS = 8;
+
+function blank() { return { name: '', scores: HANDS.map(function () { return ''; }) }; }
+function $(id) { return document.getElementById(id); }
+function num(v) { var n = Number(v); return (v === '' || isNaN(n)) ? 0 : n; }
+function mk(tag, props, kids) {
+  var e = document.createElement(tag);
+  for (var k in (props || {})) {
+    if (k === 'class') e.className = props[k];
+    else if (k === 'text') e.textContent = props[k];
+    else e.setAttribute(k, props[k]);
+  }
+  (kids || []).forEach(function (c) { e.append(c); });
+  return e;
+}
+
+function load() {
+  try {
+    var s = JSON.parse(localStorage.getItem(KEY));
+    if (s && Array.isArray(s.players) && s.players.length) {
+      return {
+        players: s.players.slice(0, MAX_PLAYERS).map(function (p) {
+          var sc = HANDS.map(function (_, i) {
+            var v = p && p.scores ? p.scores[i] : '';
+            return (v === undefined || v === null) ? '' : String(v);
+          });
+          return { name: String((p && p.name) || ''), scores: sc };
+        })
+      };
+    }
+  } catch (e) {}
+  return null;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+var state = load() || { players: [blank(), blank(), blank(), blank()] };
+while (state.players.length < 2) state.players.push(blank());
+
+function render() {
+  var n = state.players.length;
+  var tbl = $('tbl');
+  tbl.className = 'n' + n;
+  tbl.style.setProperty('--n', n);
+  var hr = $('hr'), rows = $('rows'), fr = $('fr');
+  hr.replaceChildren(mk('th', { class: 'hand', scope: 'col', text: 'Hand' }));
+
+  state.players.forEach(function (p, i) {
+    var name = mk('textarea', {
+      class: 'name', id: 'name-' + i,
+      rows: n <= 2 ? '1' : '2',
+      placeholder: n <= 4 ? 'Spelare ' + (i + 1) : String(i + 1),
+      'aria-label': 'Namn, spelare ' + (i + 1),
+      maxlength: n <= 4 ? '14' : '10', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false'
+    });
+    name.value = p.name;
+    name.addEventListener('input', function () {
+      if (/\n/.test(name.value)) name.value = name.value.replace(/\n/g, '');
+      p.name = name.value; save();
+    });
+    name.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var c = $('c-' + i + '-0');
+        if (c) c.focus(); else name.blur();
+      }
+    });
+
+    var rm = mk('button', { class: 'rm', type: 'button', text: '×', 'aria-label': 'Ta bort spelare ' + (i + 1) });
+    rm.hidden = n <= 2;
+    var timer;
+    rm.addEventListener('click', function () {
+      if (rm.dataset.arm) {
+        clearTimeout(timer);
+        state.players.splice(i, 1); save(); render(); return;
+      }
+      rm.dataset.arm = '1'; rm.classList.add('arm'); rm.textContent = 'ok?';
+      timer = setTimeout(function () {
+        delete rm.dataset.arm; rm.classList.remove('arm'); rm.textContent = '×';
+      }, 3000);
+    });
+    hr.append(mk('th', { class: 'pl', scope: 'col' }, [name, rm]));
+  });
+
+  rows.replaceChildren();
+  HANDS.forEach(function (hand, r) {
+    var tr = mk('tr');
+    tr.append(mk('th', { class: 'hand', scope: 'row' }, [
+      document.createTextNode(hand.name),
+      mk('small', { text: hand.cards + ' kort' })
+    ]));
+    state.players.forEach(function (p, i) {
+      var isDeal = (r % n) === i;
+      var inp = mk('input', {
+        class: 'pts', type: 'number', inputmode: 'numeric', step: '1',
+        id: 'c-' + i + '-' + r, enterkeyhint: 'next',
+        'aria-label': 'Poäng ' + hand.name + ', spelare ' + (i + 1) + (isDeal ? ', ger korten' : '')
+      });
+      inp.value = p.scores[r];
+      inp.addEventListener('input', function () {
+        p.scores[r] = inp.value; save(); update();
+      });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          var next = $('c-' + i + '-' + (r + 1));
+          if (next) next.focus(); else inp.blur();
+        }
+      });
+      var tot = mk('span', { class: 'tot', id: 't-' + i + '-' + r });
+      var kids = [inp, tot];
+      if (isDeal) kids.push(mk('span', { class: 'dealer', 'aria-hidden': 'true' }));
+      tr.append(mk('td', isDeal ? { class: 'deal' } : {}, kids));
+    });
+    rows.append(tr);
+  });
+
+  fr.replaceChildren(mk('th', { class: 'hand', scope: 'row', text: 'Summa' }));
+  state.players.forEach(function (p, i) {
+    fr.append(mk('td', { class: 'sum', id: 's-' + i, text: '0' }));
+  });
+
+  $('add').disabled = n >= MAX_PLAYERS;
+  update();
+}
+
+function update() {
+  var pre = state.players.length <= 4 ? '= ' : '';
+  var sums = state.players.map(function (p, i) {
+    var t = 0;
+    p.scores.forEach(function (v, r) {
+      t += num(v);
+      var s = $('t-' + i + '-' + r);
+      if (s) s.textContent = v === '' ? '' : pre + t;
+    });
+    return t;
+  });
+  var max = Math.max.apply(null, sums);
+  sums.forEach(function (t, i) {
+    var c = $('s-' + i);
+    c.textContent = t;
+    c.classList.toggle('lead', max > 0 && t === max);
+  });
+}
+
+$('add').addEventListener('click', function () {
+  if (state.players.length >= MAX_PLAYERS) return;
+  state.players.push(blank()); save(); render();
+  var f = $('name-' + (state.players.length - 1));
+  if (f) f.focus();
+});
+
+var clearTimer;
+$('clear').addEventListener('click', function () {
+  var b = $('clear');
+  if (b.dataset.arm) {
+    clearTimeout(clearTimer);
+    state.players.forEach(function (p) { p.scores = HANDS.map(function () { return ''; }); });
+    save(); render();
+    delete b.dataset.arm; b.classList.remove('arm'); b.textContent = 'Rensa';
+    return;
+  }
+  b.dataset.arm = '1'; b.classList.add('arm'); b.textContent = 'Säker?';
+  clearTimer = setTimeout(function () {
+    delete b.dataset.arm; b.classList.remove('arm'); b.textContent = 'Rensa';
+  }, 3000);
+});
+
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

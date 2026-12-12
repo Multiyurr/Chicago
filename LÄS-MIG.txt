@@ -1,0 +1,65 @@
+CHICAGO POÄNGTAVLA SOM APP
+==========================
+
+Mappen innehåller en färdig webbapp. Du lägger upp den en gång på ett
+gratis webbhotell och installerar den sedan på mobilen. Efter det
+fungerar den utan internet, och poängen sparas på telefonen.
+
+Filer
+-----
+index.html            själva tavlan
+manifest.webmanifest  gör att den kan installeras som app
+sw.js                 sparar appen på telefonen så den funkar offline
+icon.svg, icon-192.png, icon-512.png, apple-touch-icon.png   ikoner
+
+
+STEG 1. LÄGG UPP FILERNA (välj ett alternativ)
+----------------------------------------------
+
+A) Netlify Drop (snabbast)
+   1. Packa upp zip-filen på en dator.
+   2. Gå till app.netlify.com/drop
+   3. Dra hela mappen till sidan.
+   4. Du får en adress som slutar på .netlify.app. Om Netlify ber dig
+      skapa ett gratis konto för att sidan ska bli kvar, gör det.
+
+B) GitHub Pages
+   1. Skapa ett gratis konto på github.com och ett nytt repo
+      (t.ex. "chicago").
+   2. Ladda upp alla filerna via "Add file" > "Upload files".
+   3. Gå till Settings > Pages. Välj "Deploy from a branch", branch
+      "main" och mappen "/ (root)". Spara.
+   4. Efter någon minut finns appen på
+      ditt-användarnamn.github.io/chicago/
+
+Appen kräver https, och båda alternativen ger det automatiskt.
+
+
+STEG 2. INSTALLERA PÅ MOBILEN
+-----------------------------
+
+iPhone (måste göras i Safari)
+   1. Öppna adressen i Safari.
+   2. Tryck på Dela-knappen och välj "Lägg till på hemskärmen".
+
+Android (Chrome)
+   1. Öppna adressen i Chrome.
+   2. Tryck på menyn (tre prickar) och välj "Installera app"
+      eller "Lägg till på startskärmen".
+
+Öppna appen en gång med internet på, så sparas den för offlineläge.
+
+
+GOD ATT VETA
+------------
+- Poängen sparas i appen på just den telefonen.
+- Ändrar du något i filerna: höj versionsnumret överst i sw.js
+  (t.ex. "chicago-v2" till "chicago-v3"), så hämtar telefonerna den
+  nya versionen.
+
+UPPDATERA EN BEFINTLIG APP
+--------------------------
+Ladda upp de ändrade filerna (oftast index.html och sw.js) på samma
+sätt som förut: Add file, Upload files, och Commit changes. Filer med
+samma namn ersätts. Vänta en minut, och öppna sedan appen två gånger
+(stäng den helt emellan) så syns den nya versionen.
